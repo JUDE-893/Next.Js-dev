@@ -12,7 +12,8 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent } from "@/components/ui/card"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
-
+import { IndexedDBStore } from '@/lib/localStore';
+import { generateUserIdentityKey } from '@/lib/crypto';
 
 export function RegisterForm({
   className,
@@ -41,7 +42,13 @@ export function RegisterForm({
 
       <Card className="overflow-hidden bg-background p-0 w-110">
         <CardContent className="grid p-0 ">
-          <form onSubmit={handleSubmit((data) => {console.log('DATAATATAT', data);authonticate({...data,redirect: false, mode: 'register'})})} className="p-6 md:p-8">
+          <form onSubmit={handleSubmit((data) => {console.log('DATAATATAT', data); authonticate({...data,redirect: false, mode: 'register'}, {
+            onSuccess: async (data) => {
+              const userIdentityKey = await generateUserIdentityKey();
+              const indexedDBStore = new IndexedDBStore();
+              await indexedDBStore.save(userIdentityKey, "user-identity-key");
+            }
+          })})} className="p-6 md:p-8">
             <div className="flex flex-col gap-6" >
               <div className="flex flex-col items-center text-center">
                 <h1 className="text-2xl font-bold">Register to Huginn</h1>
